@@ -290,7 +290,9 @@ test('V3.6 Treasury assets, protected swaps and independent NFT obligations', as
         balances.set(wrapped.address, wrappedAvailable.sub(amount))
       } else {
         const [route, , minimum] = await vault.quoteTreasurySwap(wrapped.address, stable.address, amount)
-        const receipt = await send(vault.swapTreasury(wrapped.address, stable.address, route, amount, minimum, await deadline()))
+        // A new block can update the fixture pair's cumulative price slots after estimation.
+        const receipt = await send(vault.swapTreasury(wrapped.address, stable.address, route, amount, minimum,
+          await deadline(), { gasLimit: 2_000_000 }))
         const { amountOut } = receipt.events.find(({ event }) => event === 'TreasurySwap').args
         balances.set(wrapped.address, wrappedAvailable.sub(amount))
         balances.set(stable.address, balances.get(stable.address).add(amountOut))

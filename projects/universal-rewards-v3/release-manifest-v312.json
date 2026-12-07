@@ -1,0 +1,995 @@
+{
+  "release": "3.12.0-rc",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "chainId": 137,
+  "ledger": "UniversalRewardsV312",
+  "status": "test-candidate",
+  "packageLockSha256": "5a598f651ee2faf35695f993d7960d4cc307a63539dda2ca8b83ba5714053bda",
+  "standardInputSha256": "ba7e5712d5ae4c955d4278c8a34b54e822c3727af6606f3b06b0edf9d1ef4e96",
+  "ledgerRuntimeBudgetExclusive": 18432,
+  "contracts": [
+    {
+      "name": "CoinCollectAccess",
+      "source": "contracts/v312/CoinCollectAccess.sol",
+      "artifact": "contracts/CoinCollectAccess.json",
+      "tier": "polygon",
+      "artifactSha256": "f0de1738f1b85c72d41b6b55a7bf4351e15741eab3b245f8dc995318973dadf4",
+      "abiSha256": "4d9a614337f48bd845b2a946ccf9b0a9d78b4f0fe6881cdd8b6b1fb4efce6ca3",
+      "creationTemplateSha256": "f729b49505956931ba3d0c302c8c1e54c83e138a0864a5f548702f876cd23784",
+      "runtimeTemplateSha256": "628cfcbe0209fe4e0fd59ca7924bf5993e5fbed2a7e872a79af737eba35b5903",
+      "runtimeBytes": 4651,
+      "creationBytes": 4832,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {}
+    },
+    {
+      "name": "TreasuryAssetsV312",
+      "source": "contracts/v312/TreasuryAssetsV312.sol",
+      "artifact": "contracts/TreasuryAssetsV312.json",
+      "tier": "polygon",
+      "artifactSha256": "5f0f3ea2fe012b469913b5db0eab63e089867e7fdac6da89e278d85153167a60",
+      "abiSha256": "dffa3915006ed93d358b0210afb331cac417e456ad43a0dcc3a923e25bcf8b7c",
+      "creationTemplateSha256": "959d456d2c80dc14b4186790f741038c7b8e35691c33409513cda7ea3e3b5a30",
+      "runtimeTemplateSha256": "cc4e764663d94df45785ed10eb317f99449ede893da70f2211fc7296801411d9",
+      "runtimeBytes": 3527,
+      "creationBytes": 3732,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "28553": [
+          {
+            "length": 32,
+            "start": 2568
+          },
+          {
+            "length": 32,
+            "start": 2860
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardRoutePlannerV312",
+      "source": "contracts/v312/RewardRoutePlannerV312.sol",
+      "artifact": "contracts/RewardRoutePlannerV312.json",
+      "tier": "polygon",
+      "artifactSha256": "956a153b07cda5a4427e2336d9bfa91d60402aea20ae86aa41551af8ac8e120e",
+      "abiSha256": "02086ea04600f41a1e816031ef6a33c882c0c5617b2e50bf2466eb432cf6004b",
+      "creationTemplateSha256": "c09ba2fe244ad9423b84659d4f36595bb369d0b1c2894735389d9903a486828d",
+      "runtimeTemplateSha256": "071dbad59794c05b227126106124265210b31954f23b4b8bb5597d4452664ddb",
+      "runtimeBytes": 9647,
+      "creationBytes": 10036,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "25817": [
+          {
+            "length": 32,
+            "start": 4195
+          },
+          {
+            "length": 32,
+            "start": 4520
+          },
+          {
+            "length": 32,
+            "start": 7568
+          }
+        ],
+        "25819": [
+          {
+            "length": 32,
+            "start": 2772
+          },
+          {
+            "length": 32,
+            "start": 4336
+          }
+        ],
+        "27033": [
+          {
+            "length": 32,
+            "start": 4452
+          },
+          {
+            "length": 32,
+            "start": 8953
+          }
+        ]
+      }
+    },
+    {
+      "name": "TreasuryVaultV312",
+      "source": "contracts/v312/TreasuryVaultV312.sol",
+      "artifact": "contracts/TreasuryVaultV312.json",
+      "tier": "polygon",
+      "artifactSha256": "633fc23cff46fe7358ea056a57466c880742c615dbc256822538250eea6dfc27",
+      "abiSha256": "b7d7c3b0df1ac4b71bed0108d446a00b7948b0f57c14073df9efbd19cccc1f55",
+      "creationTemplateSha256": "755b88ae147c6a46389e4d0c03cb2d5d2ef850fe24f6bc4207e18bff04c73e30",
+      "runtimeTemplateSha256": "b1d7492877f8318640edf2e9006c2f0b749c38b8601645a1376ca06e2d787d8c",
+      "runtimeBytes": 8500,
+      "creationBytes": 9608,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "29218": [
+          {
+            "length": 32,
+            "start": 2693
+          },
+          {
+            "length": 32,
+            "start": 4391
+          },
+          {
+            "length": 32,
+            "start": 4604
+          },
+          {
+            "length": 32,
+            "start": 5955
+          }
+        ],
+        "29221": [
+          {
+            "length": 32,
+            "start": 3036
+          },
+          {
+            "length": 32,
+            "start": 3934
+          },
+          {
+            "length": 32,
+            "start": 4903
+          },
+          {
+            "length": 32,
+            "start": 7282
+          },
+          {
+            "length": 32,
+            "start": 7438
+          }
+        ],
+        "29224": [
+          {
+            "length": 32,
+            "start": 697
+          },
+          {
+            "length": 32,
+            "start": 4174
+          },
+          {
+            "length": 32,
+            "start": 5863
+          }
+        ],
+        "29227": [
+          {
+            "length": 32,
+            "start": 382
+          },
+          {
+            "length": 32,
+            "start": 4003
+          },
+          {
+            "length": 32,
+            "start": 4772
+          },
+          {
+            "length": 32,
+            "start": 6700
+          }
+        ],
+        "29229": [
+          {
+            "length": 32,
+            "start": 26
+          },
+          {
+            "length": 32,
+            "start": 2350
+          },
+          {
+            "length": 32,
+            "start": 2972
+          },
+          {
+            "length": 32,
+            "start": 5496
+          }
+        ]
+      }
+    },
+    {
+      "name": "UniversalRewardsV312",
+      "source": "contracts/v312/UniversalRewardsV312.sol",
+      "artifact": "contracts/UniversalRewardsV312.json",
+      "tier": "polygon",
+      "artifactSha256": "e6426f2ecda9b785398756947508050db1c2d3b839ec2c1442c74d121d3442a2",
+      "abiSha256": "98b751e562de0de1a6953d93c7ca4c387a8ada0e6c53c90d2042711bacbc2cbb",
+      "creationTemplateSha256": "c5e2d8aeb48cba40a00c9d83b16a96919e21bad1edad85669e91e1493af6f36d",
+      "runtimeTemplateSha256": "e4ed55dbe4e8da7afc01ff94ec2c8c4c172168ca30c24b577029d1b9b5d3d9d3",
+      "runtimeBytes": 17110,
+      "creationBytes": 18105,
+      "creationLinkReferences": {
+        "contracts/ManagedRewardPositions.sol": {
+          "ManagedRewardPositions": [
+            {
+              "length": 20,
+              "start": 6397
+            },
+            {
+              "length": 20,
+              "start": 9600
+            }
+          ]
+        },
+        "contracts/v311/DirectPositionsV311.sol": {
+          "DirectPositionsV311": [
+            {
+              "length": 20,
+              "start": 2374
+            },
+            {
+              "length": 20,
+              "start": 4540
+            },
+            {
+              "length": 20,
+              "start": 5171
+            },
+            {
+              "length": 20,
+              "start": 5335
+            },
+            {
+              "length": 20,
+              "start": 6580
+            },
+            {
+              "length": 20,
+              "start": 7822
+            },
+            {
+              "length": 20,
+              "start": 9221
+            },
+            {
+              "length": 20,
+              "start": 9385
+            },
+            {
+              "length": 20,
+              "start": 10217
+            }
+          ]
+        },
+        "contracts/v311/LedgerFundingV311.sol": {
+          "LedgerFundingV311": [
+            {
+              "length": 20,
+              "start": 2706
+            },
+            {
+              "length": 20,
+              "start": 5953
+            },
+            {
+              "length": 20,
+              "start": 7057
+            },
+            {
+              "length": 20,
+              "start": 7603
+            },
+            {
+              "length": 20,
+              "start": 12660
+            },
+            {
+              "length": 20,
+              "start": 16298
+            },
+            {
+              "length": 20,
+              "start": 16793
+            }
+          ]
+        },
+        "contracts/v311/PoolConfigurationV311.sol": {
+          "PoolConfigurationV311": [
+            {
+              "length": 20,
+              "start": 15770
+            }
+          ]
+        },
+        "contracts/v37/TreasuryRewardFunding.sol": {
+          "TreasuryRewardFunding": [
+            {
+              "length": 20,
+              "start": 14186
+            }
+          ]
+        }
+      },
+      "runtimeLinkReferences": {
+        "contracts/ManagedRewardPositions.sol": {
+          "ManagedRewardPositions": [
+            {
+              "length": 20,
+              "start": 5402
+            },
+            {
+              "length": 20,
+              "start": 8605
+            }
+          ]
+        },
+        "contracts/v311/DirectPositionsV311.sol": {
+          "DirectPositionsV311": [
+            {
+              "length": 20,
+              "start": 1379
+            },
+            {
+              "length": 20,
+              "start": 3545
+            },
+            {
+              "length": 20,
+              "start": 4176
+            },
+            {
+              "length": 20,
+              "start": 4340
+            },
+            {
+              "length": 20,
+              "start": 5585
+            },
+            {
+              "length": 20,
+              "start": 6827
+            },
+            {
+              "length": 20,
+              "start": 8226
+            },
+            {
+              "length": 20,
+              "start": 8390
+            },
+            {
+              "length": 20,
+              "start": 9222
+            }
+          ]
+        },
+        "contracts/v311/LedgerFundingV311.sol": {
+          "LedgerFundingV311": [
+            {
+              "length": 20,
+              "start": 1711
+            },
+            {
+              "length": 20,
+              "start": 4958
+            },
+            {
+              "length": 20,
+              "start": 6062
+            },
+            {
+              "length": 20,
+              "start": 6608
+            },
+            {
+              "length": 20,
+              "start": 11665
+            },
+            {
+              "length": 20,
+              "start": 15303
+            },
+            {
+              "length": 20,
+              "start": 15798
+            }
+          ]
+        },
+        "contracts/v311/PoolConfigurationV311.sol": {
+          "PoolConfigurationV311": [
+            {
+              "length": 20,
+              "start": 14775
+            }
+          ]
+        },
+        "contracts/v37/TreasuryRewardFunding.sol": {
+          "TreasuryRewardFunding": [
+            {
+              "length": 20,
+              "start": 13191
+            }
+          ]
+        }
+      },
+      "immutableReferences": {
+        "30563": [
+          {
+            "length": 32,
+            "start": 2050
+          },
+          {
+            "length": 32,
+            "start": 2543
+          },
+          {
+            "length": 32,
+            "start": 4543
+          },
+          {
+            "length": 32,
+            "start": 5856
+          },
+          {
+            "length": 32,
+            "start": 7023
+          },
+          {
+            "length": 32,
+            "start": 7981
+          },
+          {
+            "length": 32,
+            "start": 10531
+          },
+          {
+            "length": 32,
+            "start": 10854
+          },
+          {
+            "length": 32,
+            "start": 13119
+          },
+          {
+            "length": 32,
+            "start": 13664
+          },
+          {
+            "length": 32,
+            "start": 14652
+          },
+          {
+            "length": 32,
+            "start": 15681
+          }
+        ],
+        "30565": [
+          {
+            "length": 32,
+            "start": 1303
+          },
+          {
+            "length": 32,
+            "start": 3115
+          },
+          {
+            "length": 32,
+            "start": 9941
+          },
+          {
+            "length": 32,
+            "start": 10078
+          }
+        ],
+        "30568": [
+          {
+            "length": 32,
+            "start": 1626
+          },
+          {
+            "length": 32,
+            "start": 2720
+          },
+          {
+            "length": 32,
+            "start": 6748
+          },
+          {
+            "length": 32,
+            "start": 15411
+          }
+        ],
+        "30571": [
+          {
+            "length": 32,
+            "start": 7651
+          }
+        ],
+        "30599": [
+          {
+            "length": 32,
+            "start": 2892
+          },
+          {
+            "length": 32,
+            "start": 3846
+          },
+          {
+            "length": 32,
+            "start": 6679
+          },
+          {
+            "length": 32,
+            "start": 7773
+          },
+          {
+            "length": 32,
+            "start": 14845
+          },
+          {
+            "length": 32,
+            "start": 15371
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardSwapAdapterV312",
+      "source": "contracts/v312/RewardSwapAdapterV312.sol",
+      "artifact": "contracts/RewardSwapAdapterV312.json",
+      "tier": "polygon",
+      "artifactSha256": "e873cda2637cf6df86668f4a0f93d38b279a5fea65fc96c717c9817ab7c33756",
+      "abiSha256": "7f48fb2c5eb46b675fe33432c771ee42d454497663889ed5f5cf393ea5f97c2e",
+      "creationTemplateSha256": "b8b73692ebd16c1da489cdceedbf35ab5dc74a7aa0371380ad7077e6babf6b7c",
+      "runtimeTemplateSha256": "167ce37e1bf904b591775f79da267c95d91d752fcd0cd06f0b32a4ec8b448d38",
+      "runtimeBytes": 6778,
+      "creationBytes": 7468,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "27426": [
+          {
+            "length": 32,
+            "start": 2973
+          },
+          {
+            "length": 32,
+            "start": 5848
+          }
+        ],
+        "27429": [
+          {
+            "length": 32,
+            "start": 279
+          },
+          {
+            "length": 32,
+            "start": 692
+          },
+          {
+            "length": 32,
+            "start": 5140
+          }
+        ],
+        "27432": [
+          {
+            "length": 32,
+            "start": 2722
+          },
+          {
+            "length": 32,
+            "start": 3792
+          },
+          {
+            "length": 32,
+            "start": 3942
+          },
+          {
+            "length": 32,
+            "start": 6052
+          }
+        ],
+        "27434": [
+          {
+            "length": 32,
+            "start": 1952
+          }
+        ],
+        "27436": [
+          {
+            "length": 32,
+            "start": 2792
+          },
+          {
+            "length": 32,
+            "start": 5185
+          }
+        ]
+      }
+    },
+    {
+      "name": "ManagedRewardPositions",
+      "source": "contracts/ManagedRewardPositions.sol",
+      "artifact": "contracts/ManagedRewardPositions.json",
+      "tier": "polygon",
+      "artifactSha256": "888d3da2b5713f3fad196e2bee2b30fb398def6ccda97a22809fd5dd07d942c1",
+      "abiSha256": "0f752106da2e5e8a0bbdb9e13bf26a5a0fd1c58ccbd956d405739b96ece7fa0e",
+      "creationTemplateSha256": "1fabd6aa7a209273fc6dfe12a1e9981d17320d3e55b37df20fc28350c12b6743",
+      "runtimeTemplateSha256": "a0209d9f051b578a78e0e9771a5834957d7673ed2d2aac90bf73a32616920cad",
+      "runtimeBytes": 3458,
+      "creationBytes": 3491,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 601
+          }
+        ]
+      }
+    },
+    {
+      "name": "TreasuryRewardFunding",
+      "source": "contracts/v37/TreasuryRewardFunding.sol",
+      "artifact": "contracts/TreasuryRewardFunding.json",
+      "tier": "polygon",
+      "artifactSha256": "dd185fe555a8ec452fe40f45f7d38cae9142f2314b584373fdd58afd0c3c527d",
+      "abiSha256": "05054c4faf5c088076f850555574a72f7f570c5ec5cca701361654a77b281a80",
+      "creationTemplateSha256": "9eb273adfbc2626658e5d869476a8359066dd54e9ad0bb9af2bd9943acc7b136",
+      "runtimeTemplateSha256": "c12836a6bd4cbc2e6489839f3711a3228978a98c54bf27d888c2a7c35bfbce24",
+      "runtimeBytes": 1895,
+      "creationBytes": 1927,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 149
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardTransferV38",
+      "source": "contracts/v38/RewardTransferV38.sol",
+      "artifact": "contracts/RewardTransferV38.json",
+      "tier": "polygon",
+      "artifactSha256": "814846634034667f7ebe8892481554146aa741ae7fc34236c073ce036fd0de23",
+      "abiSha256": "62a6e7b2eba1ca4032ca46fbe754bf693f5b9c2abedf5ed86355a4db8678b246",
+      "creationTemplateSha256": "83471d11c989b7a62cd2dc876ceb8be3813fc9b62eb91b6b5302340132164ebe",
+      "runtimeTemplateSha256": "fedd2f116b79ea163e41de4e890135a9d6aac06b1b5953180eceffb0e8e4162c",
+      "runtimeBytes": 845,
+      "creationBytes": 877,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 40
+          }
+        ]
+      }
+    },
+    {
+      "name": "ManagedNftCollectionV39",
+      "source": "contracts/v39/ManagedNftCollectionV39.sol",
+      "artifact": "contracts/ManagedNftCollectionV39.json",
+      "tier": "polygon",
+      "artifactSha256": "be1e010cef64507ca512e978c6e138f6b1fbe189b2e30d2f5b05b41047a2aa9b",
+      "abiSha256": "6864ff14ea8c891ca2de0f2761e7b3af039f4c73059c28739c56c71afd265785",
+      "creationTemplateSha256": "ff75540194756abd2ef6973966e22350476708fea7ce0e9e042c4c673ec81630",
+      "runtimeTemplateSha256": "78701632e7b48c1631e08d988a971c28602c08ceb10383b419bcd52c1e81442a",
+      "runtimeBytes": 9896,
+      "creationBytes": 10852,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "7875": [
+          {
+            "length": 32,
+            "start": 645
+          },
+          {
+            "length": 32,
+            "start": 879
+          },
+          {
+            "length": 32,
+            "start": 3053
+          },
+          {
+            "length": 32,
+            "start": 3196
+          },
+          {
+            "length": 32,
+            "start": 6425
+          },
+          {
+            "length": 32,
+            "start": 7366
+          },
+          {
+            "length": 32,
+            "start": 8247
+          },
+          {
+            "length": 32,
+            "start": 9372
+          }
+        ],
+        "7877": [
+          {
+            "length": 32,
+            "start": 2243
+          },
+          {
+            "length": 32,
+            "start": 3728
+          },
+          {
+            "length": 32,
+            "start": 5052
+          },
+          {
+            "length": 32,
+            "start": 5337
+          },
+          {
+            "length": 32,
+            "start": 5546
+          }
+        ],
+        "7879": [
+          {
+            "length": 32,
+            "start": 1800
+          },
+          {
+            "length": 32,
+            "start": 1939
+          },
+          {
+            "length": 32,
+            "start": 2289
+          },
+          {
+            "length": 32,
+            "start": 2380
+          },
+          {
+            "length": 32,
+            "start": 5161
+          },
+          {
+            "length": 32,
+            "start": 5611
+          },
+          {
+            "length": 32,
+            "start": 5725
+          },
+          {
+            "length": 32,
+            "start": 5971
+          }
+        ],
+        "7881": [
+          {
+            "length": 32,
+            "start": 2996
+          }
+        ],
+        "7883": [
+          {
+            "length": 32,
+            "start": 3581
+          },
+          {
+            "length": 32,
+            "start": 3864
+          },
+          {
+            "length": 32,
+            "start": 5826
+          }
+        ],
+        "7885": [
+          {
+            "length": 32,
+            "start": 518
+          },
+          {
+            "length": 32,
+            "start": 2832
+          },
+          {
+            "length": 32,
+            "start": 5420
+          }
+        ],
+        "7887": [
+          {
+            "length": 32,
+            "start": 2323
+          },
+          {
+            "length": 32,
+            "start": 3923
+          },
+          {
+            "length": 32,
+            "start": 5759
+          }
+        ],
+        "7889": [
+          {
+            "length": 32,
+            "start": 956
+          },
+          {
+            "length": 32,
+            "start": 7877
+          },
+          {
+            "length": 32,
+            "start": 9094
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolConfigurationV311",
+      "source": "contracts/v311/PoolConfigurationV311.sol",
+      "artifact": "contracts/PoolConfigurationV311.json",
+      "tier": "polygon",
+      "artifactSha256": "4f1622494215b60ca641c699b84ea6643f256d47dbde4ce6af2683664187d69d",
+      "abiSha256": "43576892e2c02a3e9a0f75bb1546c83fe63c863b3f8a8d5e35e6b7dc67cc2dd4",
+      "creationTemplateSha256": "79fca933f9c4c1a2c43f7fb2a08a3000c63b91f1aba3177604223582fea3f6e4",
+      "runtimeTemplateSha256": "4309056667b23e3f54d47e9905db183a07c410d79c6eddffc83ba73501e6eae3",
+      "runtimeBytes": 2865,
+      "creationBytes": 2897,
+      "creationLinkReferences": {},
+      "runtimeLinkReferences": {},
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 39
+          }
+        ]
+      }
+    },
+    {
+      "name": "DirectPositionsV311",
+      "source": "contracts/v311/DirectPositionsV311.sol",
+      "artifact": "contracts/DirectPositionsV311.json",
+      "tier": "polygon",
+      "artifactSha256": "fa1cccebbea0102d43bddce37a071b20e1559b2501bcfa70a2c70942637cbd45",
+      "abiSha256": "5ced468062fde3869c048a35ca1388e00d41e755fdd02f05d2ffcdd0a26e0061",
+      "creationTemplateSha256": "e521092b8339d5165d9e9b151ad4f1cb804faf8c71089ce9d6a983f4c072a0f3",
+      "runtimeTemplateSha256": "7de4f93c261c12b727342e912841d6b5a87a334d5419a06cc3fcb87220e5e588",
+      "runtimeBytes": 5960,
+      "creationBytes": 5992,
+      "creationLinkReferences": {
+        "contracts/v38/RewardTransferV38.sol": {
+          "RewardTransferV38": [
+            {
+              "length": 20,
+              "start": 3404
+            }
+          ]
+        }
+      },
+      "runtimeLinkReferences": {
+        "contracts/v38/RewardTransferV38.sol": {
+          "RewardTransferV38": [
+            {
+              "length": 20,
+              "start": 3372
+            }
+          ]
+        }
+      },
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "LedgerFundingV311",
+      "source": "contracts/v311/LedgerFundingV311.sol",
+      "artifact": "contracts/LedgerFundingV311.json",
+      "tier": "polygon",
+      "artifactSha256": "83be14b5b32fc1d4aa5ceb203c0c46fe37e1158f431c5b562536e338d708bdfc",
+      "abiSha256": "35c9e50362981c6e690dfb6c2438ed38304ecede7f136637e8348ffd313e7c7f",
+      "creationTemplateSha256": "4721c57033ef61f558efb8b4209211aa0fb3cd1a56e1fa967da378a7a585cef2",
+      "runtimeTemplateSha256": "8b2604089f565dcb5bc54472df882915889f7a374f022d334a300777ffc161b8",
+      "runtimeBytes": 7648,
+      "creationBytes": 7680,
+      "creationLinkReferences": {
+        "contracts/v37/TreasuryRewardFunding.sol": {
+          "TreasuryRewardFunding": [
+            {
+              "length": 20,
+              "start": 6234
+            }
+          ]
+        },
+        "contracts/v38/RewardTransferV38.sol": {
+          "RewardTransferV38": [
+            {
+              "length": 20,
+              "start": 1390
+            },
+            {
+              "length": 20,
+              "start": 1678
+            },
+            {
+              "length": 20,
+              "start": 6728
+            },
+            {
+              "length": 20,
+              "start": 6931
+            }
+          ]
+        }
+      },
+      "runtimeLinkReferences": {
+        "contracts/v37/TreasuryRewardFunding.sol": {
+          "TreasuryRewardFunding": [
+            {
+              "length": 20,
+              "start": 6202
+            }
+          ]
+        },
+        "contracts/v38/RewardTransferV38.sol": {
+          "RewardTransferV38": [
+            {
+              "length": 20,
+              "start": 1358
+            },
+            {
+              "length": 20,
+              "start": 1646
+            },
+            {
+              "length": 20,
+              "start": 6696
+            },
+            {
+              "length": 20,
+              "start": 6899
+            }
+          ]
+        }
+      },
+      "immutableReferences": {
+        "library_deploy_address": [
+          {
+            "length": 32,
+            "start": 7
+          }
+        ]
+      }
+    }
+  ]
+}

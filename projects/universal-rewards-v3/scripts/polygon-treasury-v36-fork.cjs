@@ -5,8 +5,10 @@ const { Contract, ContractFactory, constants, utils } = require('ethers')
 const { compileV36 } = require('./compile-v36.cjs')
 const { compileV310 } = require('./compile-v310.cjs')
 const { compileV311 } = require('./compile-v311.cjs')
+const { compileV312 } = require('./compile-v312.cjs')
+const { deployV312Core } = require('./v312-fixture.cjs')
 const { recordDeployment } = require('./build-release.cjs')
-const { verifyV310Deployment, verifyV311Deployment } = require('./verify-v310-deployment.cjs')
+const { verifyV310Deployment, verifyV311Deployment, verifyV312Deployment } = require('./verify-v310-deployment.cjs')
 const { linkBytecode } = require('./link-bytecode.cjs')
 const { startLocalAnvil } = require('./local-anvil.cjs')
 const { POLYGON_ASSETS, POLYGON_ROUTER, routerAbi } = require('./polygon-market.cjs')
@@ -38,9 +40,10 @@ const implementations = {
 }
 const toUnits = (symbol, amount) => utils.parseUnits(String(amount), decimals[symbol])
 
-const modular = process.env.COINCOLLECT_V311_FIXTURE === '1'
+const team = process.env.COINCOLLECT_V312_FIXTURE === '1'
+const modular = team || process.env.COINCOLLECT_V311_FIXTURE === '1'
 const instant = modular || process.env.COINCOLLECT_V310_FIXTURE === '1'
-const version = modular ? '3.11' : instant ? '3.10' : '3.6.1'
+const version = team ? '3.12' : modular ? '3.11' : instant ? '3.10' : '3.6.1'
 test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-leg paths in both directions`, async (t) => {
   const upstream = process.env.COINCOLLECT_V3_POLYGON_RPC || 'https://polygon.gateway.tenderly.co'
   assert.equal(new URL(upstream).protocol, 'https:')
@@ -51,7 +54,7 @@ test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-
   assert.equal((await provider.getBlock(BLOCK)).hash, BLOCK_HASH)
   const [operator] = await provider.listAccounts()
   const signer = provider.getSigner(operator)
-  const output = modular ? compileV311() : instant ? compileV310() : compileV36()
+  const output = team ? compileV312() : modular ? compileV311() : instant ? compileV310() : compileV36()
   const links = {}
   const deployments = []
   const deploy = async (name, file, ...args) => {
@@ -63,8 +66,10 @@ test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-
     deployments.push({ name, file, address: instance.address, args, ...runtime })
     return instance
   }
-  const { registry, planner, vault, ledger } = await deployV36Core(deploy, operator, tokens.WPOL, instant, modular)
-  await send(ledger.attachTreasuryVault(vault.address))
+  const { registry, planner, vault, ledger, access } = team
+    ? await deployV312Core(deploy, operator, tokens.WPOL)
+    : await deployV36Core(deploy, operator, tokens.WPOL, instant, modular)
+  if (!team) await send(ledger.attachTreasuryVault(vault.address))
   const ERC20 = [
     'function approve(address,uint256) returns(bool)', 'function balanceOf(address) view returns(uint256)',
     'function allowance(address,address) view returns(uint256)', 'function decimals() view returns(uint8)',
@@ -102,7 +107,9 @@ test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-
   const adapters = []
   for (const [dex, runtimeHash, factory] of ROUTERS) {
     assert.equal(await hash(provider, dex), runtimeHash)
-    const adapter = await deploy('RewardSwapAdapter', 'contracts/RewardSwapAdapter.sol', operator, dex, runtimeHash, factory, tokens.WPOL)
+    const adapter = await deploy(team ? 'RewardSwapAdapterV312' : 'RewardSwapAdapter',
+      team ? 'contracts/v312/RewardSwapAdapterV312.sol' : 'contracts/RewardSwapAdapter.sol',
+      access?.address ?? operator, dex, runtimeHash, factory, tokens.WPOL)
     await send(planner.setAdapter(adapter.address, await hash(provider, adapter.address)))
     adapters.push(adapter)
   }
@@ -173,8 +180,8 @@ test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-
   }
   let coreVerification
   if (instant) {
-    const verifyDeployment = modular ? verifyV311Deployment : verifyV310Deployment
-    const core = deployments.filter(({ name }) => name !== 'RewardSwapAdapter')
+    const verifyDeployment = team ? verifyV312Deployment : modular ? verifyV311Deployment : verifyV310Deployment
+    const core = deployments.filter(({ name }) => !name.startsWith('RewardSwapAdapter'))
     const artifacts = Object.fromEntries(core.map(({ name, file }) => [name, { ...output[file][name], source: file }]))
     const { number, hash: checkpointHash } = await provider.getBlock('latest')
     const plan = {

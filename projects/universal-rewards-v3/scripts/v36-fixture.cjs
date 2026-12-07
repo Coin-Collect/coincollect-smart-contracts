@@ -36,7 +36,7 @@ async function deployV36Core(deploy, admin, wrapped, instant = false, modular = 
   return { registry, planner, ledger, vault }
 }
 
-async function deployV36Market(deploy, provider, operator, wrapped, registry, planner) {
+async function deployV36Market(deploy, provider, operator, wrapped, registry, planner, access) {
   const fixture = 'test/SwapFixtures.sol'
   const stable = await deploy('MarketTokenFixtureV36', 'test/TreasuryFixturesV36.sol', 6, 'V3USD')
   const nextToken = await deploy('MarketTokenFixtureV36', 'test/TreasuryFixturesV36.sol', 8, 'V3BTC')
@@ -52,8 +52,10 @@ async function deployV36Market(deploy, provider, operator, wrapped, registry, pl
   await send(nextToken.mint(operator, utils.parseUnits('100', 8)))
   await send(pair.setReserves(unit.mul(1000), stableUnit.mul(1000)))
   await send(factory.setPair(wrapped.address, stable.address, pair.address))
-  const adapter = await deploy('RewardSwapAdapter', 'contracts/RewardSwapAdapter.sol',
-    operator, router.address, await hash(provider, router.address), factory.address, wrapped.address)
+  const adapter = await deploy(
+    access ? 'RewardSwapAdapterV312' : 'RewardSwapAdapter',
+    access ? 'contracts/v312/RewardSwapAdapterV312.sol' : 'contracts/RewardSwapAdapter.sol',
+    access?.address ?? operator, router.address, await hash(provider, router.address), factory.address, wrapped.address)
   await reviewAndApprove(registry, wrapped, provider, 18, 7)
   await reviewAndApprove(registry, stable, provider, 6, 7)
   await send(planner.setAsset(wrapped.address, true))

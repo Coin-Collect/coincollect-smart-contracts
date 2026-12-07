@@ -7,7 +7,6 @@ const { ledgerModules } = require('./compile-v311.cjs')
 const { recordDeployment } = require('./build-release.cjs')
 
 const coreNames = [
-  'TreasuryVaultV36', 'TreasuryAssetsV36', 'RewardRoutePlannerV36',
   'ManagedRewardPositions', 'TreasuryRewardFunding', 'RewardTransferV38',
 ]
 
@@ -22,9 +21,14 @@ function loadArtifacts(directory, version) {
 }
 
 async function verifyDeployment(provider, artifacts, plan, chainId, version) {
-  const ledgerName = version === '3.11' ? 'UniversalRewardsV311' : 'UniversalRewardsV310'
-  const required = [ledgerName, ...coreNames]
-  if (version === '3.11') required.push(...Object.keys(ledgerModules))
+  const operators = version === '3.12'
+  const ledgerName = 'UniversalRewardsV' + version.replace('.', '')
+  const coreVersion = operators ? 'V312' : 'V36'
+  const [vaultName, registryName, plannerName] = ['TreasuryVault', 'TreasuryAssets', 'RewardRoutePlanner']
+    .map(name => name + coreVersion)
+  const required = [ledgerName, vaultName, registryName, plannerName, ...coreNames]
+  if (version !== '3.10') required.push(...Object.keys(ledgerModules))
+  if (operators) required.push('CoinCollectAccess')
   assert.equal(plan.chainId, chainId, 'Approved deployment chain')
   assert.equal((await provider.getNetwork()).chainId, chainId, 'RPC chain')
   const blockTag = plan.checkpoint?.number
@@ -49,9 +53,10 @@ async function verifyDeployment(provider, artifacts, plan, chainId, version) {
   })))
 
   const ledger = addresses[ledgerName]
-  const vault = addresses.TreasuryVaultV36
-  const registry = addresses.TreasuryAssetsV36
-  const planner = addresses.RewardRoutePlannerV36
+  const vault = addresses[vaultName]
+  const registry = addresses[registryName]
+  const planner = addresses[plannerName]
+  const authority = operators ? { access: addresses.CoinCollectAccess } : {}
   const requireValues = async (name, expected) => {
     const contract = new Contract(addresses[name], artifacts[name].abi, provider)
     await Promise.all(Object.entries(expected).map(async ([method, value]) => {
@@ -59,10 +64,11 @@ async function verifyDeployment(provider, artifacts, plan, chainId, version) {
     }))
   }
   await Promise.all([
-    requireValues(ledgerName, { VERSION: version + '.0', treasuryVault: vault, registry, swapAdapter: planner, admin: governor, treasury: governor, wrappedNative, remoteVerifier: constants.AddressZero }),
-    requireValues('TreasuryVaultV36', { ledger, registry, planner, owner: governor, wrappedNative }),
-    requireValues('TreasuryAssetsV36', { admin: governor }),
-    requireValues('RewardRoutePlannerV36', { registry, admin: governor, wrappedNative }),
+    requireValues(ledgerName, { VERSION: version + '.0', treasuryVault: vault, registry, swapAdapter: planner, admin: governor, treasury: governor, wrappedNative, remoteVerifier: constants.AddressZero, ...authority }),
+    requireValues(vaultName, { ledger, registry, planner, owner: governor, wrappedNative, ...authority }),
+    requireValues(registryName, { admin: governor, ...authority }),
+    requireValues(plannerName, { registry, admin: governor, wrappedNative, ...authority }),
+    ...(operators ? [requireValues('CoinCollectAccess', { owner: governor, ledger, vault })] : []),
   ])
   assert.equal((await provider.getBlock(blockTag))?.hash, plan.checkpoint.hash, 'Approved block changed during verification')
   return { release: version + '.0-rc', chainId, checkpoint: plan.checkpoint, governor, wrappedNative, contracts: observed }
@@ -73,10 +79,13 @@ const verifyV310Deployment = (provider, artifacts, plan, chainId = 137) =>
 const verifyV311Deployment = (provider, artifacts, plan, chainId = 137) =>
   verifyDeployment(provider, artifacts, plan, chainId, '3.11')
 
+const verifyV312Deployment = (provider, artifacts, plan, chainId = 137) =>
+  verifyDeployment(provider, artifacts, plan, chainId, '3.12')
+
 async function main() {
   const [directory, planFile, version = '3.10'] = process.argv.slice(2)
-  if (!directory || !planFile) throw new Error('Usage: node scripts/verify-v310-deployment.cjs <release dir> <approved plan.json> [3.10|3.11]')
-  assert.ok(['3.10', '3.11'].includes(version), 'Supported release')
+  if (!directory || !planFile) throw new Error('Usage: node scripts/verify-v310-deployment.cjs <release dir> <approved plan.json> [3.10|3.11|3.12]')
+  assert.ok(['3.10', '3.11', '3.12'].includes(version), 'Supported release')
   const url = new URL(process.env.COINCOLLECT_V3_POLYGON_RPC ?? '')
   assert.equal(url.protocol, 'https:', 'Polygon RPC scheme')
   const provider = new providers.JsonRpcProvider({ url: url.href, timeout: 10_000 })
@@ -90,4 +99,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1
 })
 
-module.exports = { verifyV310Deployment, verifyV311Deployment }
+module.exports = { verifyV310Deployment, verifyV311Deployment, verifyV312Deployment }

@@ -36,11 +36,17 @@ jobs:
       - run: npm run --workspaces=false compile
       - run: npm test --workspaces=false -- --test-concurrency=2 --test-timeout=240000
         env:
+          COINCOLLECT_V312_EVIDENCE: ${{ runner.temp }}/v312-operator-access.json
           COINCOLLECT_V311_DIFFERENTIAL_EVIDENCE: ${{ runner.temp }}/v311-differential.json
       - uses: actions/upload-artifact@v4
         with:
           name: universal-rewards-v311-differential
           path: ${{ runner.temp }}/v311-differential.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-rewards-v312-operator-access
+          path: ${{ runner.temp }}/v312-operator-access.json
           if-no-files-found: error
       - name: Reproduce release artifacts
         run: |
@@ -134,6 +140,7 @@ jobs:
           - { id: v39, release: 3.9.0-rc }
           - { id: v310, release: 3.10.0-rc }
           - { id: v311, release: 3.11.0-rc }
+          - { id: v312, release: 3.12.0-rc }
     defaults:
       run:
         working-directory: projects/universal-rewards-v3
@@ -169,7 +176,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ledger: [v310, v311]
+        ledger: [v310, v311, v312]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -188,6 +195,7 @@ jobs:
         env:
           COINCOLLECT_V310_FIXTURE: ${{ matrix.ledger == 'v310' && '1' || '0' }}
           COINCOLLECT_V311_FIXTURE: ${{ matrix.ledger == 'v311' && '1' || '0' }}
+          COINCOLLECT_V312_FIXTURE: ${{ matrix.ledger == 'v312' && '1' || '0' }}
           COINCOLLECT_V36_FORK_MANIFEST: ${{ runner.temp }}/polygon-${{ matrix.ledger }}-fork-manifest.json
           COINCOLLECT_V3_POLYGON_RPC: ${{ secrets.COINCOLLECT_V3_POLYGON_RPC }}
       - uses: actions/upload-artifact@v4

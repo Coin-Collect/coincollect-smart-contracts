@@ -5,6 +5,7 @@ const { Contract, ContractFactory, constants, utils } = require('ethers')
 const { compileV36 } = require('./compile-v36.cjs')
 const { compileV310 } = require('./compile-v310.cjs')
 const { recordDeployment } = require('./build-release.cjs')
+const { verifyV310Deployment } = require('./verify-v310-deployment.cjs')
 const { linkBytecode } = require('./link-bytecode.cjs')
 const { startLocalAnvil } = require('./local-anvil.cjs')
 const { POLYGON_ASSETS, POLYGON_ROUTER, routerAbi } = require('./polygon-market.cjs')
@@ -167,9 +168,37 @@ test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the revie
       t.diagnostic(`${from} → ${to}${intermediate ? ' via ' + intermediate : ''}, ${receipt.gasUsed} gas`)
     }
   }
+  let coreVerification
+  if (instant) {
+    const core = deployments.filter(({ name }) => name !== 'RewardSwapAdapter')
+    const artifacts = Object.fromEntries(core.map(({ name, file }) => [name, { ...output[file][name], source: file }]))
+    const { number, hash: checkpointHash } = await provider.getBlock('latest')
+    const plan = {
+      chainId: 31337,
+      checkpoint: { number, hash: checkpointHash },
+      governor: operator,
+      wrappedNative: tokens.WPOL,
+      contracts: Object.fromEntries(core.map(({ name, address, runtimeKeccak256 }) => [name, { address, runtimeKeccak256 }])),
+    }
+    coreVerification = await verifyV310Deployment(provider, artifacts, plan, 31337)
+    await assert.rejects(verifyV310Deployment(provider, artifacts, plan), /Approved deployment chain/)
+    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+      ...plan, checkpoint: { number, hash: constants.HashZero },
+    }, 31337), /Approved block hash/)
+    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+      ...plan, governor: tokens.WPOL,
+    }, 31337), /admin|owner|treasury/)
+    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+      ...plan, contracts: { ...plan.contracts, RewardTransferV38: {
+        ...plan.contracts.RewardTransferV38, runtimeKeccak256: constants.HashZero,
+      } },
+    }, 31337), /RewardTransferV38 exact runtime hash/)
+    t.diagnostic('Verified V3.10 core, linked libraries, governor and pinned block')
+  }
   if (process.env.COINCOLLECT_V36_FORK_MANIFEST) {
     fs.writeFileSync(process.env.COINCOLLECT_V36_FORK_MANIFEST,
       JSON.stringify({ sourceChain: 137, chain: 31337, block: BLOCK, blockHash: BLOCK_HASH, deployments,
-        assets: assetEvidence, routerInputs: ROUTERS, pairInputs: legs, swaps: receipts, observationGas: observations }, null, 2) + '\n')
+        assets: assetEvidence, routerInputs: ROUTERS, pairInputs: legs, swaps: receipts, observationGas: observations,
+        coreVerification }, null, 2) + '\n')
   }
 })

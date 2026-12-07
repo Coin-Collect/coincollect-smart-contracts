@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { writeFileSync } = require('node:fs')
 const { BigNumber, ContractFactory, constants, utils } = require('ethers')
-const { compileV310, instantLedger } = require('../scripts/compile-v310.cjs')
+const { instantLedger } = require('../scripts/compile-v310.cjs')
 const { compileV311, modularLedger } = require('../scripts/compile-v311.cjs')
 const { managedBatchAdapter } = require('../scripts/compile-v39.cjs')
 const { linkBytecode } = require('../scripts/link-bytecode.cjs')
@@ -216,23 +216,30 @@ async function runTrace(provider, accounts, fixture, start) {
 }
 
 test('V3.11 matches V3.10 ABI, lifecycle, event order, solvency and revert semantics', async (t) => {
-  const old = compileV310(entries)
-  const next = compileV311(entries)
+  const compiled = compileV311([instantLedger, ...entries])
   const abiEntries = (artifact) => artifact.abi.map(entry => JSON.stringify(entry)).sort()
-  assert.deepEqual(abiEntries(next[modularLedger].UniversalRewardsV311), abiEntries(old[instantLedger].UniversalRewardsV310))
-  const { provider, close } = await startLocalAnvil()
-  t.after(close)
-  const accounts = (await provider.listAccounts()).slice(0, 3)
-  const baseline = await prepare(provider, accounts, old, false)
-  const candidate = await prepare(provider, accounts, next, true)
+  assert.deepEqual(abiEntries(compiled[modularLedger].UniversalRewardsV311), abiEntries(compiled[instantLedger].UniversalRewardsV310))
+  const baselineNode = await startLocalAnvil()
+  t.after(baselineNode.close)
+  const candidateNode = await startLocalAnvil()
+  t.after(candidateNode.close)
+  const [baselineAccounts, candidateAccounts] = await Promise.all([
+    baselineNode.provider.listAccounts(), candidateNode.provider.listAccounts(),
+  ])
+  assert.deepEqual(candidateAccounts, baselineAccounts, 'Isolated fixture account identities')
+  const accounts = baselineAccounts.slice(0, 3)
+  const [baseline, candidate] = await Promise.all([
+    prepare(baselineNode.provider, accounts, compiled, false),
+    prepare(candidateNode.provider, accounts, compiled, true),
+  ])
   assert.equal(await baseline.ledger.VERSION(), '3.10.0')
   assert.equal(await candidate.ledger.VERSION(), '3.11.0')
-  const start = (await provider.getBlock('latest')).timestamp + 60
-  // This checkpoint belongs to the isolated CI node created above.
-  const before = await provider.send('evm_snapshot', [])
-  const a = await runTrace(provider, accounts, baseline, start)
-  assert.equal(await provider.send('evm_revert', [before]), true)
-  const b = await runTrace(provider, accounts, candidate, start)
+  const heads = await Promise.all([baselineNode.provider.getBlock('latest'), candidateNode.provider.getBlock('latest')])
+  const start = Math.max(...heads.map(({ timestamp }) => timestamp)) + 60
+  const [a, b] = await Promise.all([
+    runTrace(baselineNode.provider, accounts, baseline, start),
+    runTrace(candidateNode.provider, accounts, candidate, start),
+  ])
   assert.deepEqual(b.trace, a.trace)
   const gas = Object.fromEntries(Object.entries(a.gas).map(([action, beforeGas]) => {
     const afterGas = b.gas[action]

@@ -122,8 +122,8 @@ async function runTrace(provider, accounts, fixture, start) {
       const unspent = asset === wrapped ? plan.deposited.sub(plan.spent).sub(plan.recovered) : constants.Zero
       assert.ok(physical.eq(a.inventory.add(b.inventory).add(unspent)), 'ledger token conservation')
       assert.ok(custody.eq(available.available), 'Treasury custody')
-      assert.ok(available.available.eq(available.deposited.sub(available.allocated)
-        .add(available.fundingReturned).add(available.rewardsReturned).sub(available.withdrawn)), 'Treasury book conservation')
+      assert.ok(available.available.add(available.allocated).eq(available.deposited
+        .add(available.rewardsReturned).sub(available.spent).sub(available.withdrawn)), 'Treasury book conservation')
       assert.ok(settlement.claimLiability.lte(a.inventory.mul(utils.parseEther('1'))), 'reward solvency')
       return [a, b, settlement, available, physical, custody, walletBalances]
     }))

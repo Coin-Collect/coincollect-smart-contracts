@@ -118,6 +118,35 @@ test('V3.12 operates across owners, operators and participants with cumulative T
   assert.ok((await budgetOf(wrapped.address)).eq(ether('.8')))
   assert.ok((await budgetOf(stable.address)).isZero(), 'output stays in Treasury')
 
+  // Repeated independent allocations may exhaust, but never grow, the token budget.
+  const secondLedger = ledger.connect(signer(second))
+  let random = 312
+  let available = ether('.9')
+  for (let index = 0; index < 10; index++) {
+    random = (Math.imul(random, 1_664_525) + 1_013_904_223) >>> 0
+    const allocation = ether('1').mul(1 + (random >>> 16) % 30).div(100)
+    if (allocation.gt(available)) {
+      await assert.rejects(secondLedger.callStatic.allocateTreasuryBudget(2, allocation))
+    } else {
+      await send(secondLedger.allocateTreasuryBudget(2, allocation, { gasLimit }))
+      available = available.sub(allocation)
+    }
+    assert.ok((await access.spending(second, wrapped.address)).remaining.eq(available))
+  }
+
+  const callback = await deploy('FixtureCallbackToken', nftFixture)
+  await send(callback.mint(owner, 1_001))
+  await reviewAndApprove(registry, callback, provider, 6, 3)
+  await send(callback.approve(vault.address, 1000))
+  await send(vault.deposit(callback.address, 1000))
+  await send(callback.configureCallback(vault.address, vault.interface.encodeFunctionData('withdraw', [callback.address, 1])))
+  await record('callback token allocation', ledger.connect(signer(first)).createTreasuryFundedPool(
+    instant, collections, [[callback.address, 100]], walletBudget, 0, false, { gasLimit }))
+  assert.equal(await callback.attempted(), true)
+  assert.equal(await callback.refusal(), utils.id('Unauthorized()').slice(0, 10))
+  assert.ok((await vault.balance(callback.address)).available.eq(900))
+  assert.ok((await access.spending(first, callback.address)).used.eq(100))
+
   await record('revoke agent', access.revokeOperator(agent))
   await assert.rejects(guarded(ledger).callStatic.setFundingPaused(2, true))
   await assert.rejects(guarded(vault).callStatic.deposit(wrapped.address, 1))

@@ -166,6 +166,20 @@ jobs:
           cmp release-manifest-v310.json "$RUNNER_TEMP/v310-baseline/manifest.json"
           node scripts/verify-v311-layout.cjs "$RUNNER_TEMP/v310-baseline" "$RUNNER_TEMP/v311"
           node scripts/measure-v311.cjs "$RUNNER_TEMP/v311" "$RUNNER_TEMP/v311/size-experiments.json"
+      - name: Check V3.12 reuse of the frozen V3.11 accounting and position modules
+        if: matrix.id == 'v312'
+        run: |
+          node - "$RUNNER_TEMP/v312/manifest.json" <<'NODE'
+          const assert = require('node:assert/strict')
+          const candidate = require(process.argv[2])
+          const baseline = require('./release-manifest-v311.json')
+          for (const name of ['ManagedRewardPositions', 'TreasuryRewardFunding', 'RewardTransferV38',
+            'PoolConfigurationV311', 'DirectPositionsV311', 'LedgerFundingV311', 'ManagedNftCollectionV39']) {
+            const entry = candidate.contracts.find(contract => contract.name === name)
+            const reference = baseline.contracts.find(contract => contract.name === name)
+            assert.equal(entry.artifactSha256, reference.artifactSha256, name + ' frozen artifact')
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: universal-rewards-${{ matrix.id }}-solidity

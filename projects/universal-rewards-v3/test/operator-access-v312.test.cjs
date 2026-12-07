@@ -80,7 +80,11 @@ test('V3.12 operates across owners, operators and participants with cumulative T
     [planner, 'setPaused', [true]], [registry, 'setPermissions', [wrapped.address, 7]],
     [adapter, 'setPaused', [true]], [access, 'setOperator', [stranger, 2, 0, []]],
     [access, 'nominateOwner', [agent]], [access, 'setCollectionApproval', [nft.address, constants.HashZero]],
-    [access, 'consume', [first, wrapped.address, 1]],
+    [access, 'consume', [first, wrapped.address, 1]], [access, 'revokeOperator', [first]],
+    [access, 'bindDeployment', [ledger.address, vault.address]], [ledger, 'attachTreasuryVault', [vault.address]],
+    [vault, 'recordSpend', [1, wrapped.address, 1]], [vault, 'recordRecovery', [1, wrapped.address, 1, true]],
+    [planner, 'setAsset', [wrapped.address, false]], [planner, 'setAdapter', [adapter.address, constants.HashZero]],
+    [planner, 'configurePath', [wrapped.address, stable.address, 0, [adapter.address, constants.AddressZero, constants.AddressZero, false]]],
   ]) await assert.rejects(guarded(contract).callStatic[method](...args), method)
 
   await record('agent creates direct Treasury pool', guarded(ledger).createTreasuryFundedPool(

@@ -1,7 +1,8 @@
 const { ContractFactory, providers, constants, utils } = require('ethers')
 const { compile } = require('./compile.cjs')
 const { compileV36 } = require('./compile-v36.cjs')
-const { compileV310 } = require('./compile-v310.cjs')
+const { compileV310, instantLedger } = require('./compile-v310.cjs')
+const { compileV311 } = require('./compile-v311.cjs')
 const { deployV36Core, deployV36Market } = require('./v36-fixture.cjs')
 const { linkBytecode } = require('./link-bytecode.cjs')
 
@@ -18,13 +19,14 @@ async function main() {
   const [operator, participant] = await provider.listAccounts()
   const treasury = operator
   const signer = provider.getSigner(operator)
-  const v310 = process.env.COINCOLLECT_V310_FIXTURE === '1'
+  const v311 = process.env.COINCOLLECT_V311_FIXTURE === '1'
+  const v310 = v311 || process.env.COINCOLLECT_V310_FIXTURE === '1'
   const v36 = v310 || process.env.COINCOLLECT_V36_FIXTURE === '1'
   const v33 = v36 || (process.env.COINCOLLECT_V34_FIXTURE ?? process.env.COINCOLLECT_V33_FIXTURE) === '1'
   const entries = ['contracts/UniversalRewards.sol', 'test/Fixtures.sol', 'test/SwapFixtures.sol', 'test/ScaleFixtures.sol']
   if (v33) entries.push('contracts/ManagedNftCollection.sol', 'test/ManagedFixtures.sol')
   const compiled = v36
-    ? (v310 ? compileV310 : compileV36)([...entries, 'test/TreasuryFixturesV36.sol'])
+    ? (v311 ? compileV311 : v310 ? compileV310 : compileV36)([...entries, 'test/TreasuryFixturesV36.sol'])
     : compile(entries)
   const links = {}
   const deploy = async (name, file, ...args) => {
@@ -38,7 +40,7 @@ async function main() {
   const wrapped = v36
     ? await deploy('WrappedFixtureV36', 'test/TreasuryFixturesV36.sol')
     : await deploy('FixtureWrapped', 'test/SwapFixtures.sol')
-  const core = v36 ? await deployV36Core(deploy, operator, wrapped.address, v310) : undefined
+  const core = v36 ? await deployV36Core(deploy, operator, wrapped.address, v310, v311) : undefined
   const market = core ? await deployV36Market(deploy, provider, operator, wrapped, core.registry, core.planner) : undefined
   if (v33 && !v36) await deploy('ManagedRewardPositions', 'contracts/ManagedRewardPositions.sol')
   const ledger = core?.ledger ?? (v33
@@ -82,7 +84,8 @@ async function main() {
   await provider.send('evm_mine', [])
   let registry
   if (v310) {
-    const legacyArtifact = compileV36()['contracts/v36/UniversalRewardsV36.sol'].UniversalRewardsV36
+    const legacyArtifact = v311 ? compileV310()[instantLedger].UniversalRewardsV310
+      : compileV36()['contracts/v36/UniversalRewardsV36.sol'].UniversalRewardsV36
     const legacy = await (await new ContractFactory(legacyArtifact.abi, linkBytecode(legacyArtifact, links), signer)
       .deploy(core.planner.address)).deployed()
     const legacyVault = await deploy('TreasuryVaultV36', 'contracts/v36/TreasuryVaultV36.sol', legacy.address)
@@ -97,7 +100,20 @@ async function main() {
       runtimeHash: utils.keccak256(await provider.getCode(target.address)),
       treasury: { address: targetVault.address, runtimeHash: utils.keccak256(await provider.getCode(targetVault.address)) },
     })
-    registry = [await profile('v3.10', ledger, vault), await profile('v3.6.1', legacy, legacyVault)]
+    const current = await profile(v311 ? 'v3.11' : 'v3.10', ledger, vault)
+    if (v311) {
+      const files = [
+        'contracts/ManagedRewardPositions.sol', 'contracts/v37/TreasuryRewardFunding.sol',
+        'contracts/v38/RewardTransferV38.sol', 'contracts/v311/DirectPositionsV311.sol',
+        'contracts/v311/LedgerFundingV311.sol', 'contracts/v311/PoolConfigurationV311.sol',
+      ]
+      current.libraries = Object.fromEntries(await Promise.all(files.map(async file => {
+        const name = file.split('/').at(-1).slice(0, -4)
+        const address = links[`${file}:${name}`]
+        return [name, { address, runtimeHash: utils.keccak256(await provider.getCode(address)) }]
+      })))
+    }
+    registry = [current, await profile(v311 ? 'v3.10' : 'v3.6.1', legacy, legacyVault)]
   }
 
   console.log(JSON.stringify({
@@ -110,7 +126,7 @@ async function main() {
     treasury,
     treasuryVault: vault.address,
     scaleFixture: scaleFixture.address,
-    version: v310 ? '3.10' : v36 ? '3.6' : v33 ? '3.4' : '3.2',
+    version: v311 ? '3.11' : v310 ? '3.10' : v36 ? '3.6' : v33 ? '3.4' : '3.2',
     registry,
     dynamic: market && {
       registry: core.registry.address, stable: market.stable.address,

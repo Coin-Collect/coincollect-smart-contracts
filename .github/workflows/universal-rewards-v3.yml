@@ -35,6 +35,13 @@ jobs:
       - run: npm audit --workspaces=false --audit-level=high
       - run: npm run --workspaces=false compile
       - run: npm test --workspaces=false -- --test-concurrency=2 --test-timeout=240000
+        env:
+          COINCOLLECT_V311_DIFFERENTIAL_EVIDENCE: ${{ runner.temp }}/v311-differential.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-rewards-v311-differential
+          path: ${{ runner.temp }}/v311-differential.json
+          if-no-files-found: error
       - name: Reproduce release artifacts
         run: |
           node scripts/build-release.cjs "$RUNNER_TEMP/universal-rewards-v35"
@@ -126,6 +133,7 @@ jobs:
           - { id: v38, release: 3.8.0-rc }
           - { id: v39, release: 3.9.0-rc }
           - { id: v310, release: 3.10.0-rc }
+          - { id: v311, release: 3.11.0-rc }
     defaults:
       run:
         working-directory: projects/universal-rewards-v3
@@ -144,13 +152,24 @@ jobs:
         run: |
           node scripts/build-release.cjs "$RUNNER_TEMP/$VERSION_ID" "$RELEASE"
           cmp "release-manifest-$VERSION_ID.json" "$RUNNER_TEMP/$VERSION_ID/manifest.json"
+      - name: Verify V3.11 modularity, ABI and storage against the frozen V3.10 release
+        if: matrix.id == 'v311'
+        run: |
+          node scripts/build-release.cjs "$RUNNER_TEMP/v310-baseline" 3.10.0-rc
+          cmp release-manifest-v310.json "$RUNNER_TEMP/v310-baseline/manifest.json"
+          node scripts/verify-v311-layout.cjs "$RUNNER_TEMP/v310-baseline" "$RUNNER_TEMP/v311"
+          node scripts/measure-v311.cjs "$RUNNER_TEMP/v311" "$RUNNER_TEMP/v311/size-experiments.json"
       - uses: actions/upload-artifact@v4
         with:
           name: universal-rewards-${{ matrix.id }}-solidity
           path: ${{ runner.temp }}/${{ matrix.id }}
           if-no-files-found: error
 
-  polygon-v310:
+  polygon-versioned:
+    strategy:
+      fail-fast: false
+      matrix:
+        ledger: [v310, v311]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -164,14 +183,15 @@ jobs:
           cache: npm
           cache-dependency-path: projects/universal-rewards-v3/package-lock.json
       - run: npm ci --workspaces=false --ignore-scripts
-      - name: Verify V3.10 Treasury against pinned Polygon pairs
+      - name: Verify versioned Treasury against pinned Polygon pairs
         run: npm run --workspaces=false test:polygon-fork:v36
         env:
-          COINCOLLECT_V310_FIXTURE: '1'
-          COINCOLLECT_V36_FORK_MANIFEST: ${{ runner.temp }}/polygon-v310-fork-manifest.json
+          COINCOLLECT_V310_FIXTURE: ${{ matrix.ledger == 'v310' && '1' || '0' }}
+          COINCOLLECT_V311_FIXTURE: ${{ matrix.ledger == 'v311' && '1' || '0' }}
+          COINCOLLECT_V36_FORK_MANIFEST: ${{ runner.temp }}/polygon-${{ matrix.ledger }}-fork-manifest.json
           COINCOLLECT_V3_POLYGON_RPC: ${{ secrets.COINCOLLECT_V3_POLYGON_RPC }}
       - uses: actions/upload-artifact@v4
         with:
-          name: universal-rewards-v310-polygon-fork
-          path: ${{ runner.temp }}/polygon-v310-fork-manifest.json
+          name: universal-rewards-${{ matrix.ledger }}-polygon-fork
+          path: ${{ runner.temp }}/polygon-${{ matrix.ledger }}-fork-manifest.json
           if-no-files-found: error

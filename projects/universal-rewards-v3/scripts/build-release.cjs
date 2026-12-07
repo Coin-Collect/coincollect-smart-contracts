@@ -10,6 +10,7 @@ const { compileV37, directTreasuryLedger, treasuryRewardFunding } = require('./c
 const { compileV38, batchLedger, rewardTransfer } = require('./compile-v38.cjs')
 const { compileV39, managedBatchAdapter } = require('./compile-v39.cjs')
 const { compileV310, instantLedger } = require('./compile-v310.cjs')
+const { compileV311, modularLedger, ledgerModules } = require('./compile-v311.cjs')
 const { linkBytecode } = require('./link-bytecode.cjs')
 
 const sha256 = (contents) => createHash('sha256').update(contents).digest('hex')
@@ -57,13 +58,14 @@ function recordDeployment(artifact, links, code, address) {
 function buildRelease(destination, version = '3.5-rc') {
   const v361 = version === '3.6.1-rc'
   const v37 = version === '3.7.0-rc'
+  const v311 = version === '3.11.0-rc'
   const v310 = version === '3.10.0-rc'
-  const v39 = version === '3.9.0-rc' || v310
+  const v39 = version === '3.9.0-rc' || v310 || v311
   const v38 = version === '3.8.0-rc' || v39
   const directTreasury = v37 || v38
   const v36 = version === '3.6-rc' || v361 || directTreasury
   if (!v36 && version !== '3.5-rc') throw new Error('Unknown release ' + version)
-  const ledgerName = v310 ? 'UniversalRewardsV310' : v38 ? 'UniversalRewardsV38' : v37 ? 'UniversalRewardsV37' : 'UniversalRewardsV36'
+  const ledgerName = v311 ? 'UniversalRewardsV311' : v310 ? 'UniversalRewardsV310' : v38 ? 'UniversalRewardsV38' : v37 ? 'UniversalRewardsV37' : 'UniversalRewardsV36'
   const sources = {
     UniversalRewardsV37: directTreasuryLedger,
     TreasuryRewardFunding: treasuryRewardFunding,
@@ -71,6 +73,8 @@ function buildRelease(destination, version = '3.5-rc') {
     RewardTransferV38: rewardTransfer,
     ManagedNftCollectionV39: managedBatchAdapter,
     UniversalRewardsV310: instantLedger,
+    UniversalRewardsV311: modularLedger,
+    ...ledgerModules,
   }
   const polygon = v36 ? [
     'TreasuryAssetsV36', 'RewardRoutePlannerV36', 'TreasuryVaultV36', ledgerName,
@@ -78,6 +82,7 @@ function buildRelease(destination, version = '3.5-rc') {
     ...(directTreasury ? ['TreasuryRewardFunding'] : []),
     ...(v38 ? ['RewardTransferV38'] : []),
     ...(v39 ? ['ManagedNftCollectionV39'] : []),
+    ...(v311 ? Object.keys(ledgerModules) : []),
   ] : polygonContracts
   const write = (file, value) => {
     const contents = serialize(value)
@@ -85,9 +90,12 @@ function buildRelease(destination, version = '3.5-rc') {
     return sha256(contents)
   }
   fs.mkdirSync(path.join(destination, 'contracts'), { recursive: true })
+  if (v311) {
+    fs.copyFileSync(path.join(__dirname, '..', 'V3.11-ARCHITECTURE.md'), path.join(destination, 'V3.11-ARCHITECTURE.md'))
+  }
   let inputHash
   const recordInput = (input) => { inputHash = write('standard-input.json', input) }
-  const output = v310
+  const output = v311 ? compileV311([], recordInput) : v310
     ? compileV310([], recordInput)
     : v39 ? compileV39([], recordInput)
     : v38 ? compileV38([], recordInput)
@@ -99,6 +107,14 @@ function buildRelease(destination, version = '3.5-rc') {
     const { object, linkReferences, immutableReferences } = evm.deployedBytecode
     const bytes = object.length / 2
     assert.ok(bytes > 0 && bytes <= 24_576, name + ' runtime size: ' + bytes)
+    const creationBytes = evm.bytecode.object.length / 2
+    const constructor = abi.find(({ type }) => type === 'constructor')
+    if (v311) {
+      assert.ok(bytes < (name === ledgerName ? 18_432 : 24_577), name + ' release runtime budget: ' + bytes)
+      const argumentBytes = constructor ? constructor.inputs.length * 32 : 0
+      // The fixture and deployment verifier check fully encoded transactions for constructors with dynamic arguments.
+      assert.ok(creationBytes + argumentBytes <= 49_152, name + ' minimum initcode length: ' + (creationBytes + argumentBytes))
+    }
     const artifact = 'contracts/' + name + '.json'
     return {
       name, source, artifact, tier: polygon.includes(name) ? 'polygon' : isolatedContracts.includes(name) ? 'isolated' : 'legacy',
@@ -107,6 +123,7 @@ function buildRelease(destination, version = '3.5-rc') {
       creationTemplateSha256: sha256(evm.bytecode.object),
       runtimeTemplateSha256: sha256(object),
       runtimeBytes: bytes,
+      ...(v311 ? { creationBytes, creationLinkReferences: evm.bytecode.linkReferences } : {}),
       runtimeLinkReferences: linkReferences,
       immutableReferences,
     }
@@ -116,6 +133,7 @@ function buildRelease(destination, version = '3.5-rc') {
     ...(directTreasury ? { ledger: ledgerName, status: 'test-candidate' } : {}),
     packageLockSha256: sha256(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'))),
     standardInputSha256: inputHash,
+    ...(v311 ? { ledgerRuntimeBudgetExclusive: 18_432 } : {}),
     contracts,
   })
 }

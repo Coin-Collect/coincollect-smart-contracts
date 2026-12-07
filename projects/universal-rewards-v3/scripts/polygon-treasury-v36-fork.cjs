@@ -4,8 +4,9 @@ const { test } = require('node:test')
 const { Contract, ContractFactory, constants, utils } = require('ethers')
 const { compileV36 } = require('./compile-v36.cjs')
 const { compileV310 } = require('./compile-v310.cjs')
+const { compileV311 } = require('./compile-v311.cjs')
 const { recordDeployment } = require('./build-release.cjs')
-const { verifyV310Deployment } = require('./verify-v310-deployment.cjs')
+const { verifyV310Deployment, verifyV311Deployment } = require('./verify-v310-deployment.cjs')
 const { linkBytecode } = require('./link-bytecode.cjs')
 const { startLocalAnvil } = require('./local-anvil.cjs')
 const { POLYGON_ASSETS, POLYGON_ROUTER, routerAbi } = require('./polygon-market.cjs')
@@ -37,8 +38,10 @@ const implementations = {
 }
 const toUnits = (symbol, amount) => utils.parseUnits(String(amount), decimals[symbol])
 
-const instant = process.env.COINCOLLECT_V310_FIXTURE === '1'
-test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the reviewed direct and two-leg paths in both directions`, async (t) => {
+const modular = process.env.COINCOLLECT_V311_FIXTURE === '1'
+const instant = modular || process.env.COINCOLLECT_V310_FIXTURE === '1'
+const version = modular ? '3.11' : instant ? '3.10' : '3.6.1'
+test(`V${version} pinned Polygon Treasury swaps use the reviewed direct and two-leg paths in both directions`, async (t) => {
   const upstream = process.env.COINCOLLECT_V3_POLYGON_RPC || 'https://polygon.gateway.tenderly.co'
   assert.equal(new URL(upstream).protocol, 'https:')
   const fork = await startLocalAnvil(['--fork-url', upstream, '--fork-block-number', String(BLOCK)])
@@ -48,7 +51,7 @@ test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the revie
   assert.equal((await provider.getBlock(BLOCK)).hash, BLOCK_HASH)
   const [operator] = await provider.listAccounts()
   const signer = provider.getSigner(operator)
-  const output = instant ? compileV310() : compileV36()
+  const output = modular ? compileV311() : instant ? compileV310() : compileV36()
   const links = {}
   const deployments = []
   const deploy = async (name, file, ...args) => {
@@ -60,7 +63,7 @@ test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the revie
     deployments.push({ name, file, address: instance.address, args, ...runtime })
     return instance
   }
-  const { registry, planner, vault, ledger } = await deployV36Core(deploy, operator, tokens.WPOL, instant)
+  const { registry, planner, vault, ledger } = await deployV36Core(deploy, operator, tokens.WPOL, instant, modular)
   await send(ledger.attachTreasuryVault(vault.address))
   const ERC20 = [
     'function approve(address,uint256) returns(bool)', 'function balanceOf(address) view returns(uint256)',
@@ -170,6 +173,7 @@ test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the revie
   }
   let coreVerification
   if (instant) {
+    const verifyDeployment = modular ? verifyV311Deployment : verifyV310Deployment
     const core = deployments.filter(({ name }) => name !== 'RewardSwapAdapter')
     const artifacts = Object.fromEntries(core.map(({ name, file }) => [name, { ...output[file][name], source: file }]))
     const { number, hash: checkpointHash } = await provider.getBlock('latest')
@@ -180,20 +184,20 @@ test(`V${instant ? '3.10' : '3.6.1'} pinned Polygon Treasury swaps use the revie
       wrappedNative: tokens.WPOL,
       contracts: Object.fromEntries(core.map(({ name, address, runtimeKeccak256 }) => [name, { address, runtimeKeccak256 }])),
     }
-    coreVerification = await verifyV310Deployment(provider, artifacts, plan, 31337)
-    await assert.rejects(verifyV310Deployment(provider, artifacts, plan), /Approved deployment chain/)
-    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+    coreVerification = await verifyDeployment(provider, artifacts, plan, 31337)
+    await assert.rejects(verifyDeployment(provider, artifacts, plan), /Approved deployment chain/)
+    await assert.rejects(verifyDeployment(provider, artifacts, {
       ...plan, checkpoint: { number, hash: constants.HashZero },
     }, 31337), /Approved block hash/)
-    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+    await assert.rejects(verifyDeployment(provider, artifacts, {
       ...plan, governor: tokens.WPOL,
     }, 31337), /admin|owner|treasury/)
-    await assert.rejects(verifyV310Deployment(provider, artifacts, {
+    await assert.rejects(verifyDeployment(provider, artifacts, {
       ...plan, contracts: { ...plan.contracts, RewardTransferV38: {
         ...plan.contracts.RewardTransferV38, runtimeKeccak256: constants.HashZero,
       } },
     }, 31337), /RewardTransferV38 exact runtime hash/)
-    t.diagnostic('Verified V3.10 core, linked libraries, governor and pinned block')
+    t.diagnostic(`Verified V${version} core, linked libraries, governor and pinned block`)
   }
   if (process.env.COINCOLLECT_V36_FORK_MANIFEST) {
     fs.writeFileSync(process.env.COINCOLLECT_V36_FORK_MANIFEST,
